@@ -233,6 +233,9 @@ export const en = {
     agents: 'Mobile money agents',
     noAgent: 'No agent yet.',
     top: 'Add $50 of test money',
+    held: (n: number, money: string) => `${n} unused ${n > 1 ? 'slips still hold' : 'slip still holds'} ${money}.`,
+    heldNote: 'Their time is over: nobody came, or nobody collected the refund. Releasing returns the money to the fund.',
+    release: 'Release this money',
     share: 'Link to the program',
     shareNote: 'Send it to families, clinics and agents. It gives access to nothing: each person still has to register and be approved.',
     copy: 'Copy the link',
@@ -313,6 +316,7 @@ export const en = {
     noVaccine: (missing: string[]): string => `Refund open, missing: ${missing.map((v) => vaccineName(v, en)).join(', ')}`,
     paid: (amount: number) => `Transport paid back: $${amount}`,
     expired: () => 'Unused slip closed',
+    released: (n: number) => `Releasing ${n} unused ${n > 1 ? 'slips' : 'slip'}`,
   },
 
   errors: {

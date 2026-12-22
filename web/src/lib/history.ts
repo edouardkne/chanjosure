@@ -59,3 +59,19 @@ export function expected(events: ChainEvent[], center: number, now: number): { t
   const coming = events.filter((e) => e.name === 'taken' && e.subject === center && now < e.at + DAY && !settled.has(e.value.code_hash))
   return { trips: coming.length, children: coming.reduce((n, e) => n + Number(e.value.children), 0) }
 }
+
+/**
+ * Slips whose time is over but whose dollar is still held: taken and never
+ * settled within 24 hours, or opened for a refund nobody collected in 7 days.
+ * Anyone can close them with `expire`; until then the fund cannot use that money.
+ */
+export function overdue(events: ChainEvent[], now: number): string[] {
+  const deadline = new Map<string, number>()
+  for (const { name, value, at } of events) {
+    const hash = String(value.code_hash)
+    if (name === 'taken') deadline.set(hash, at + DAY)
+    else if (name === 'wasted' && deadline.has(hash)) deadline.set(hash, at + 7 * DAY)
+    else if (name === 'kept' || name === 'paid' || name === 'expired') deadline.delete(hash)
+  }
+  return [...deadline].filter(([, end]) => now >= end).map(([hash]) => hash)
+}

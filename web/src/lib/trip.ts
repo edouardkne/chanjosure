@@ -189,14 +189,19 @@ const hex = (bytes: Uint8Array) => Array.from(bytes, (b) => b.toString(16).padSt
 const LOOK_BACK = 17_280
 
 /** Reads a program's recent public events, from where the last call stopped. */
-export function eventReader(program: number): () => Promise<ChainEvent[]> {
+/** About 8 days: long enough to find every slip whose time is over. */
+export const LONG_LOOK_BACK = 8 * LOOK_BACK
+
+export function eventReader(program: number, lookBack = LOOK_BACK): () => Promise<ChainEvent[]> {
   const id = xdr.ScVal.scvU32(program).toXDR('base64')
   const filters: rpc.Api.EventFilter[] = [{ type: 'contract', contractIds: [CONTRACT_ID], topics: [['*', id], ['*', id, '*']] }]
   const LIMIT = 200
   const all = new Map<string, ChainEvent>()
   let cursor: string | undefined
   return async () => {
-    const startLedger = cursor ? 0 : Math.max(2, (await patiently(() => server.getLatestLedger())).sequence - LOOK_BACK)
+    // The network keeps a limited history: never ask for older than it has.
+    const health = cursor ? undefined : await patiently(() => server.getHealth())
+    const startLedger = health ? Math.max(health.oldestLedger + 1, health.latestLedger - lookBack) : 0
     for (let more = true; more; ) {
       const page = await patiently(() => server.getEvents(cursor ? { filters, cursor, limit: LIMIT } : { filters, startLedger, limit: LIMIT }))
       for (const e of page.events) {
@@ -248,6 +253,8 @@ export async function trip(signer: Keypair) {
       send('mark_wasted_trip', { program, by: me, code_hash: await hashCode(code), missing }),
     redeem: (program: number, code: string) =>
       send<bigint>('redeem', { program, agent: me, code: new TextEncoder().encode(normalizeCode(code)) }),
+    /** Closes a slip whose time is over, known only by its public hash. */
+    expireHash: (program: number, hash: string) => send('expire', { program, code_hash: Uint8Array.from(hash.match(/../g) ?? [], (b) => parseInt(b, 16)) }),
     expire: async (program: number, code: string) =>
       send('expire', { program, code_hash: await hashCode(code) }),
   }
