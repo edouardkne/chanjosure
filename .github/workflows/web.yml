@@ -21,8 +21,5 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - name: Play the whole story on testnet
-        run: npm run smoke
-      - run: npx playwright install --with-deps chromium
-      - name: Play the guided demo in a browser
-        run: npm run e2e
+      # The real-network story runs in the contract workflow, on a contract
+      # deployed for that run, so the live contract only holds real programs.
