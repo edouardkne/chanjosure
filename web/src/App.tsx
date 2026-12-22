@@ -142,7 +142,7 @@ export default function App() {
         ) : view.at === 'register' ? (
           <Register state={state} first={view.first} error={error} onProgram={setProgram} onDone={enter} onBack={home} />
         ) : state ? (
-          <Page title={t.home.family} note={t.program.named(state.name, state.id)} aside={<button type="button" className={onBlue} onClick={home}>{t.back}</button>}>
+          <Page title={t.home.family} note={`${t.program.named(state.name, state.id)}. ${t.program.by(state.donor, state.website)}`} aside={<button type="button" className={onBlue} onClick={home}>{t.back}</button>}>
             <Family key={state.id} state={state} />
           </Page>
         ) : (

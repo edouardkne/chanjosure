@@ -148,7 +148,7 @@ type RawStock = { state: Tagged<Stock>; since: bigint }
 /** Maps come back from the network as lists of pairs. */
 type Pairs<K, V> = [K, V][]
 interface RawOverview {
-  program: { name: string; admin: string; token: string; amount: bigint; daily_cap: number }
+  program: { name: string; admin: string; token: string; amount: bigint; daily_cap: number; donor: Tagged<'Organization' | 'Individual'>; website: string }
   funds: { balance: bigint; reserved: bigint; paid: number }
   centers: { id: number; name: string; town: string; access: Tagged<Access>; offered: string[]; stock: Pairs<string, RawStock>; kept: number; broken: number }[]
   members: Pairs<string, { role: Tagged<MemberRole>; center: number; name: string; access: Tagged<Access> }>
@@ -171,6 +171,8 @@ export async function getProgram(id: number): Promise<ProgramState> {
     id,
     name: program.name,
     admin: program.admin,
+    donor: program.donor.tag,
+    website: program.website,
     amount: fromStroops(program.amount),
     dailyCap: program.daily_cap,
     funds: { balance: fromStroops(funds.balance), reserved: fromStroops(funds.reserved), paid: funds.paid },
@@ -246,8 +248,16 @@ export async function trip(signer: Keypair) {
     retry(async () => (await contract[method](args, TIMEOUT)) as Tx<T>)
 
   return {
-    createProgram: (name: string, amount: number, dailyCap: number) =>
-      send<number>('create_program', { admin: me, token: TOKEN_ID, amount: toStroops(amount), daily_cap: dailyCap, name }),
+    createProgram: (name: string, amount: number, dailyCap: number, donor: 'Organization' | 'Individual', website: string) =>
+      send<number>('create_program', {
+        admin: me,
+        token: TOKEN_ID,
+        amount: toStroops(amount),
+        daily_cap: dailyCap,
+        name,
+        donor: { tag: donor, values: undefined },
+        website,
+      }),
     fund: (program: number, amount: number) => send('fund', { program, from: me, amount: toStroops(amount) }),
     setDailyCap: (program: number, cap: number) => send('set_daily_cap', { program, daily_cap: cap }),
     addCenter: (program: number, name: string, town: string) => send<number>('add_center', { program, name, town }),

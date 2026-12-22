@@ -32,7 +32,7 @@ const center = (over: Partial<Center> = {}): Center => ({
 })
 const member = (key: Keypair, role: Member['role'], over: Partial<Member> = {}): Member => ({ address: key.publicKey(), role, center: role === 'Agent' ? 0 : 1, name: role === 'Agent' ? 'Point A' : '', access: 'Active', ...over })
 const program = (over: Partial<ProgramState> = {}): ProgramState => ({
-  id: 7, name: 'Program', admin: donor.publicKey(), amount: 1, dailyCap: 20, funds: { balance: 49, reserved: 1, paid: 1 },
+  id: 7, name: 'Program', admin: donor.publicKey(), donor: 'Individual', website: '', amount: 1, dailyCap: 20, funds: { balance: 49, reserved: 1, paid: 1 },
   centers: [center()], members: [member(manager, 'Manager'), member(clerk, 'Clerk'), member(agent, 'Agent')], ...over,
 })
 const slip = (over: Partial<CodeInfo> = {}): CodeInfo => ({ center: 1, vaccines: ['bcg', 'cholera'], children: 3, state: 'Reserved', deadline: Date.now() + 1e6, ...over })
@@ -261,14 +261,17 @@ describe('Register', () => {
     type('Choose a 6-digit PIN', a)
     type('Type it again', b)
   }
-  it('asks a clerk to choose an approved clinic and a safe PIN', async () => {
+  it('asks a clerk to choose an approved clinic, then a safe PIN', async () => {
     const done = show(program({ centers: [center(), center({ id: 2, name: 'Clinic B', access: 'Pending' })] }))
     fireEvent.click(screen.getByRole('radio', { name: /^Clinic clerk/ }))
+    // Once a role is chosen, the others leave the page.
+    expect(screen.queryByRole('radio', { name: /^Mobile money agent/ })).toBeNull()
     expect(screen.queryByRole('option', { name: /Clinic B/ })).toBeNull()
     expect(screen.queryByRole('option', { name: /not on the list/ })).toBeNull()
-    pins('480213')
-    expect(button('Send my request')!.disabled).toBe(true)
+    expect(button('Continue')!.disabled).toBe(true)
+    expect(screen.queryByLabelText('Choose a 6-digit PIN')).toBeNull()
     type('Your clinic', '1')
+    press('Continue')
     pins('123456')
     expect(button('Send my request')!.disabled).toBe(true)
     pins('480213', '480214')
@@ -281,15 +284,39 @@ describe('Register', () => {
     expect(saved).toContain('"role":"Clerk"')
     expect(saved).not.toContain(done.mock.calls[0][1].secret())
   })
+  it('lets a person change the role they chose', () => {
+    show(program())
+    fireEvent.click(screen.getByRole('radio', { name: /^Clinic clerk/ }))
+    press('Change role')
+    fireEvent.click(screen.getByRole('radio', { name: /^Mobile money agent/ }))
+    expect(screen.getByLabelText('Name of your service point')).toBeTruthy()
+  })
   it('lets a manager bring a new clinic', async () => {
     show(program())
     fireEvent.click(screen.getByRole('radio', { name: /^Clinic manager/ }))
     type('Your clinic', 'new')
     type('Name of the clinic', 'Clinic N')
     type('Town or health zone', 'Uvira')
+    press('Continue')
     pins('480213')
     press('Send my request')
     await waitFor(() => expect(client.registerCenter).toHaveBeenCalledWith(7, 'Clinic N', 'Uvira'), { timeout: 5000 })
+  })
+  it('lets an organisation show its website, and asks nothing of a private person', async () => {
+    show()
+    fireEvent.click(screen.getByRole('radio', { name: /^Donor/ }))
+    type('Name of your program', 'Health fund')
+    expect(button('Continue')!.disabled).toBe(true)
+    fireEvent.click(screen.getByRole('radio', { name: /^A private person/ }))
+    expect(screen.queryByLabelText(/Website of the organisation/)).toBeNull()
+    fireEvent.click(screen.getByRole('radio', { name: /^An organisation/ }))
+    type(/Website of the organisation/, 'http://fund.example')
+    expect(button('Continue')!.disabled).toBe(true)
+    type(/Website of the organisation/, 'https://fund.example')
+    press('Continue')
+    pins('480213')
+    press('Open my program')
+    await waitFor(() => expect(client.createProgram).toHaveBeenCalledWith('Health fund', 1, 20, 'Organization', 'https://fund.example'), { timeout: 5000 })
   })
   it('asks for a program when none is known', () => {
     show()

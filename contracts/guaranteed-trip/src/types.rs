@@ -45,6 +45,17 @@ pub struct Program {
     pub amount: i128,
     /// Codes one clinic can give per UTC day.
     pub daily_cap: u32,
+    pub donor: Donor,
+    /// An organisation's public website, or empty.
+    pub website: String,
+}
+
+/// Who opened a program. A private person gives nothing that could point to them.
+#[contracttype]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Donor {
+    Organization,
+    Individual,
 }
 
 /// Where a clinic or a member stands in a program.

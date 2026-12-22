@@ -39,7 +39,15 @@ fn setup() -> Setup {
     let clerk = Address::generate(&env);
     let agent = Address::generate(&env);
     let text = |t: &str| String::from_str(&env, t);
-    let program = client.create_program(&admin, &token, &10, &2, &text("Demo program"));
+    let program = client.create_program(
+        &admin,
+        &token,
+        &10,
+        &2,
+        &text("Demo program"),
+        &Donor::Individual,
+        &text(""),
+    );
     let center =
         client.register_center(&program, &manager, &text("Demo clinic"), &text("Demo town"));
     client.set_center(&program, &center, &true);
@@ -149,9 +157,15 @@ impl Setup {
 #[test]
 fn create_program_rejects_zero_amount() {
     let s = setup();
-    let result = s
-        .client
-        .try_create_program(&s.admin, &s.token, &0, &2, &s.text("Program"));
+    let result = s.client.try_create_program(
+        &s.admin,
+        &s.token,
+        &0,
+        &2,
+        &s.text("Program"),
+        &Donor::Individual,
+        &s.text(""),
+    );
     assert_eq!(result, Err(Ok(Error::InvalidAmount)));
 }
 
@@ -159,8 +173,15 @@ fn create_program_rejects_zero_amount() {
 fn each_program_gets_its_own_number() {
     let s = setup();
     assert_ne!(
-        s.client
-            .create_program(&s.admin, &s.token, &10, &2, &s.text("Program")),
+        s.client.create_program(
+            &s.admin,
+            &s.token,
+            &10,
+            &2,
+            &s.text("Program"),
+            &Donor::Individual,
+            &s.text("")
+        ),
         s.program
     );
 }
@@ -714,7 +735,15 @@ fn programs_do_not_share_funds_nor_members() {
     let s = setup();
     s.fund(100);
     let (donor, text) = (Address::generate(&s.env), s.text("Other"));
-    let other = s.client.create_program(&donor, &s.token, &10, &2, &text);
+    let other = s.client.create_program(
+        &donor,
+        &s.token,
+        &10,
+        &2,
+        &text,
+        &Donor::Individual,
+        &s.text(""),
+    );
     let id = s.client.register_center(&other, &s.manager, &text, &text);
     assert_eq!(
         s.client.try_set_offered(&other, &s.manager, &s.both()),
@@ -1089,4 +1118,53 @@ fn records_that_daily_work_only_reads_are_kept_alive_too() {
     assert_eq!(ttl(&program), 30 * 17_280);
     assert_eq!(ttl(&members), 30 * 17_280);
     assert_eq!(ttl(&centers), 30 * 17_280);
+}
+
+#[test]
+fn an_organisation_can_show_its_public_website() {
+    let s = setup();
+    let site = s.text("https://example.org/vaccines");
+    let id = s.client.create_program(
+        &s.admin,
+        &s.token,
+        &10,
+        &2,
+        &s.text("Program"),
+        &Donor::Organization,
+        &site,
+    );
+    let program = s.client.overview(&id).program;
+    assert_eq!(
+        (program.donor, program.website),
+        (Donor::Organization, site)
+    );
+    assert_eq!(
+        s.client.overview(&s.program).program.donor,
+        Donor::Individual
+    );
+}
+
+#[test]
+fn a_website_must_be_an_organisation_s_secure_address() {
+    let s = setup();
+    let open = |donor: Donor, site: &str| {
+        s.client.try_create_program(
+            &s.admin,
+            &s.token,
+            &10,
+            &2,
+            &s.text("Program"),
+            &donor,
+            &s.text(site),
+        )
+    };
+    let refused = Err(Ok(Error::InvalidRequest));
+    // A private person gives nothing that could point to them.
+    assert_eq!(open(Donor::Individual, "https://example.org"), refused);
+    assert_eq!(open(Donor::Organization, "http://example.org"), refused);
+    assert_eq!(open(Donor::Organization, "https://exa mple.org"), refused);
+    assert_eq!(open(Donor::Organization, "https://"), refused);
+    let long = std::format!("https://{}.org", "a".repeat(100));
+    assert_eq!(open(Donor::Organization, &long), refused);
+    assert!(open(Donor::Organization, "").is_ok());
 }

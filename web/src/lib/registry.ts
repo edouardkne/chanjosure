@@ -28,6 +28,9 @@ export interface ProgramState {
   id: number
   name: string
   admin: string
+  donor: 'Organization' | 'Individual'
+  /** An organisation's public website, or empty. */
+  website: string
   amount: number
   dailyCap: number
   funds: { balance: number; reserved: number; paid: number }
@@ -54,3 +57,7 @@ export function place(state: ProgramState, address: string): Place {
 
 /** The end of a key, short enough to read aloud and compare before approving someone. */
 export const checkCode = (address: string): string => `${address.slice(-8, -4)}-${address.slice(-4)}`
+
+/** Empty, or an `https://` address without spaces, as the contract accepts it. */
+export const goodWebsite = (site: string): boolean =>
+  !site || (site.length > 8 && site.length <= 100 && site.startsWith('https://') && !/[\s\x00-\x1f]/.test(site))
