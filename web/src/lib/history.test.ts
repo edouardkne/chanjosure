@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { type ChainEvent, expected, history } from './history'
+import { type ChainEvent, expected, history, overdue } from './history'
 
 const HOUR = 3_600_000
 let tx = 0
@@ -34,4 +34,23 @@ it('counts the families still on their way to one clinic', () => {
   const events = [taken('a', 1, 2), taken('b', 1, 1, HOUR), taken('c', 2, 5, HOUR), taken('d', 1, 4, HOUR), ev('kept', 1, { by: 'G', code_hash: 'd' }, HOUR)]
   expect(expected(events, 1, 2 * HOUR)).toEqual({ trips: 2, children: 3 })
   expect(expected(events, 1, 24 * HOUR)).toEqual({ trips: 1, children: 1 })
+})
+
+it('finds the slips whose time is over and whose money is still held', () => {
+  const H = HOUR
+  const events = [
+    ev('taken', 1, { code_hash: 'never-came', vaccines: ['bcg'], children: 1 }, 0),
+    ev('taken', 1, { code_hash: 'came', vaccines: ['bcg'], children: 1 }, 0),
+    ev('kept', 1, { by: 'G', code_hash: 'came' }, H),
+    ev('taken', 1, { code_hash: 'not-yet', vaccines: ['bcg'], children: 1 }, 20 * H),
+    ev('taken', 1, { code_hash: 'never-paid', vaccines: ['bcg'], children: 1 }, 0),
+    ev('wasted', 1, { by: 'G', code_hash: 'never-paid', missing: ['bcg'] }, H),
+    ev('taken', 1, { code_hash: 'paid', vaccines: ['bcg'], children: 1 }, 0),
+    ev('wasted', 1, { by: 'G', code_hash: 'paid', missing: ['bcg'] }, H),
+    ev('paid', 'GA', { code_hash: 'paid', amount: 10_000_000n }, 2 * H),
+    ev('taken', 1, { code_hash: 'closed', vaccines: ['bcg'], children: 1 }, 0),
+    ev('expired', 7, { code_hash: 'closed' }, 30 * H),
+  ]
+  expect(overdue(events, 30 * H)).toEqual(['never-came'])
+  expect(overdue(events, 8 * 24 * H)).toEqual(['never-came', 'not-yet', 'never-paid'])
 })

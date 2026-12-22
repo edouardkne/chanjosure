@@ -1,5 +1,7 @@
 /** Plays the whole story on the real test network: `npm run smoke`. */
 import assert from 'node:assert/strict'
+import { rpc } from '@stellar/stellar-sdk'
+import { RPC_URL } from '../src/lib/config'
 import { createFunded } from '../src/lib/accounts'
 import { newCode } from '../src/lib/code'
 import { contractErrorCode } from '../src/lib/errors'
@@ -8,9 +10,13 @@ import { place } from '../src/lib/registry'
 import { type Done, eventReader, explorerUrl, fromStroops, getCode, getProgram, trip } from '../src/lib/trip'
 import { DEFAULT_OFFERED } from '../src/lib/vaccines'
 
+const server = new rpc.Server(RPC_URL)
 const step = async <T>(label: string, run: Promise<Done<T>>): Promise<T> => {
   const { value, txHash } = await run
-  console.log(`${label}\n  ${explorerUrl(txHash)}`)
+  // What the network charged: rent on testnet varies with its total state.
+  const done = await server.getTransaction(txHash)
+  const fee = done.status === 'SUCCESS' ? Number(done.resultXdr.feeCharged) / 1e7 : NaN
+  console.log(`${label} (fee ${fee.toFixed(4)} XLM)\n  ${explorerUrl(txHash)}`)
   return value
 }
 const refused = async (code: number, run: Promise<unknown>) =>

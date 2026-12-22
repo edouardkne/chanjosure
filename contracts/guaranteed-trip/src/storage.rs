@@ -2,9 +2,12 @@ use soroban_sdk::{contracttype, Address, BytesN, Env, IntoVal, Map, TryFromVal, 
 
 use crate::types::{Center, Code, Error, Funds, Member, Program};
 
-/// 120 days, at about one ledger every 5 seconds: longer than most stockouts.
-const KEEP_LEDGERS: u32 = 120 * 17_280;
-const RENEW_BELOW: u32 = KEEP_LEDGERS - 17_280;
+/// 30 days, at about one ledger every 5 seconds. Rent is charged for every
+/// byte and every day kept, and testnet's rent is high: a month is enough for
+/// a stockout's record while it is used, and each use renews it.
+const KEEP_LEDGERS: u32 = 30 * 17_280;
+/// An entry is renewed only when it has less than a week left, not on every write.
+const RENEW_BELOW: u32 = 7 * 17_280;
 
 #[contracttype]
 #[derive(Clone)]
@@ -22,13 +25,12 @@ pub enum Key {
     DayCount(u32, u32, u64),
 }
 
-/// Writes an entry and keeps it, and the contract itself, for 120 more days.
+/// Writes an entry and keeps it alive. The contract's own code and instance
+/// are not extended here: their rent is high, and their life is extended
+/// once, from outside, by whoever runs the deployment.
 pub fn put<V: IntoVal<Env, Val>>(env: &Env, key: &Key, value: &V) {
     env.storage().persistent().set(key, value);
     renew(env, key);
-    env.storage()
-        .instance()
-        .extend_ttl(RENEW_BELOW, KEEP_LEDGERS);
 }
 
 pub fn get<V: TryFromVal<Env, Val>>(env: &Env, key: &Key) -> Option<V> {

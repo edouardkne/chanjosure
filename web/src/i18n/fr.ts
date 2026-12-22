@@ -230,6 +230,9 @@ export const fr: Texts = {
     agents: 'Agents de mobile money',
     noAgent: 'Aucun agent.',
     top: 'Ajouter 50\u00a0$ fictifs',
+    held: (n, money) => `${n} bon${n > 1 ? 's' : ''} non utilisé${n > 1 ? 's retiennent' : ' retient'} encore ${money}.`,
+    heldNote: 'Leur délai est passé\u00a0: personne n’est venu, ou personne n’a retiré le remboursement. Libérer rend l’argent au fonds.',
+    release: 'Libérer cet argent',
     share: 'Lien du programme',
     shareNote: 'Envoyez-le aux familles, aux structures et aux agents. Il ne donne aucun accès\u00a0: chacun doit encore s’inscrire et être approuvé.',
     copy: 'Copier le lien',
@@ -309,6 +312,7 @@ export const fr: Texts = {
     noVaccine: (missing) => `Remboursement ouvert, il manque\u00a0: ${missing.map((v) => vaccineName(v, fr)).join(', ')}`,
     paid: (amount) => `Transport remboursé\u00a0: ${amount}\u00a0$`,
     expired: () => 'Bon non utilisé clôturé',
+    released: (n) => `Libération de ${n} bon${n > 1 ? 's' : ''} non utilisé${n > 1 ? 's' : ''}`,
   },
 
   errors: {
