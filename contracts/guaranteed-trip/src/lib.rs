@@ -19,6 +19,7 @@ const MAX_CHILDREN: u32 = 5;
 /// Keeps every list small enough for one transaction.
 const MAX_VACCINES: u32 = 20;
 const MAX_NAME: u32 = 60;
+const MAX_WEBSITE: usize = 100;
 const MAX_CENTERS: u32 = 40;
 const MAX_MEMBERS: u32 = 100;
 /// Requests waiting for an answer. Beyond this, new ones are turned away, so a
@@ -32,6 +33,7 @@ pub struct GuaranteedTrip;
 impl GuaranteedTrip {
     /// Opens a refund program. Its admin is the donor, who approves clinics and
     /// pay points. Names are public: never use a person's name.
+    #[allow(clippy::too_many_arguments)]
     pub fn create_program(
         env: Env,
         admin: Address,
@@ -39,8 +41,11 @@ impl GuaranteedTrip {
         amount: i128,
         daily_cap: u32,
         name: String,
+        donor: Donor,
+        website: String,
     ) -> Result<u32, Error> {
         check_name(&name)?;
+        check_website(donor, &website)?;
         if amount <= 0 {
             return Err(Error::InvalidAmount);
         }
@@ -55,6 +60,8 @@ impl GuaranteedTrip {
                 token,
                 amount,
                 daily_cap,
+                donor,
+                website: website.clone(),
             },
         );
         events::Opened {
@@ -63,6 +70,8 @@ impl GuaranteedTrip {
             name,
             amount,
             daily_cap,
+            donor,
+            website,
         }
         .publish(&env);
         Ok(id)
@@ -537,6 +546,29 @@ fn check_name(name: &String) -> Result<(), Error> {
     } else {
         Err(Error::InvalidRequest)
     }
+}
+
+/// Empty, or an organisation's `https://` address without spaces.
+fn check_website(donor: Donor, website: &String) -> Result<(), Error> {
+    let len = website.len() as usize;
+    if len == 0 {
+        return Ok(());
+    }
+    const PREFIX: &[u8] = b"https://";
+    if donor != Donor::Organization || len <= PREFIX.len() || len > MAX_WEBSITE {
+        return Err(Error::InvalidRequest);
+    }
+    let mut bytes = [0u8; MAX_WEBSITE];
+    website.copy_into_slice(&mut bytes[..len]);
+    let text = &bytes[..len];
+    if !text.starts_with(PREFIX)
+        || text
+            .iter()
+            .any(|b| b.is_ascii_whitespace() || b.is_ascii_control())
+    {
+        return Err(Error::InvalidRequest);
+    }
+    Ok(())
 }
 
 /// What a yes or a no means depends on whether the request was already accepted.

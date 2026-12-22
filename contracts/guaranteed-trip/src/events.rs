@@ -1,6 +1,6 @@
 use soroban_sdk::{contractevent, Address, BytesN, String, Symbol, Vec};
 
-use crate::types::{Access, Role};
+use crate::types::{Access, Donor, Role};
 
 #[contractevent(topics = ["opened"])]
 pub struct Opened {
@@ -11,6 +11,8 @@ pub struct Opened {
     pub name: String,
     pub amount: i128,
     pub daily_cap: u32,
+    pub donor: Donor,
+    pub website: String,
 }
 
 /// A clinic asked to join, or the donor decided on it.

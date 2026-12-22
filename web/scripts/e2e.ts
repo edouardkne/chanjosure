@@ -40,10 +40,12 @@ function person(page: Page, t: Texts, who: string) {
   return {
     page, press, at,
     async pin() {
+      await press(t.register.next)
       await page.getByLabel(t.register.pin).fill(PIN)
       await page.getByLabel(t.register.again).fill(PIN)
     },
-    role: (id: keyof Texts['roles']) => page.getByRole('radio', { name: t.roles[id].name }).check(),
+    // A click, not a check: once chosen, the list of roles leaves the page.
+    role: (id: keyof Texts['roles']) => page.getByRole('radio', { name: t.roles[id].name }).click(),
     async checkCode() {
       const code = (await page.locator('main').innerText()).match(CHECK)
       assert.ok(code, `${who} shows a check code`)
@@ -77,6 +79,7 @@ async function alone() {
   const donor = person(page, t, 'donor alone')
   await page.goto(url)
   await donor.press(t.home.trial)
+  await page.getByRole('radio', { name: new RegExp(`^${t.register.individual}`) }).check()
   await page.getByLabel(t.register.programName).fill('Programme e2e')
   await donor.pin()
   await donor.press(t.register.open)
@@ -135,7 +138,9 @@ async function together() {
   const [donor, manager, clerk] = [person(p1, t, 'donor'), person(p2, t, 'manager'), person(p3, t, 'clerk')]
   await p1.goto(url)
   await donor.press(t.home.trial)
+  await p1.getByRole('radio', { name: new RegExp(`^${t.register.organization}`) }).check()
   await p1.getByLabel(t.register.programName).fill('Program e2e')
+  await p1.getByLabel(t.register.website).fill('https://github.com/edouardkne/chanjosure')
   await donor.pin()
   await donor.press(t.register.open)
   await donor.at(t.roles.Funder.name)
@@ -144,6 +149,8 @@ async function together() {
   await p2.goto(link)
   await manager.press(new RegExp(`^${t.home.login}`))
   await manager.press(t.login.register)
+  // Who opened the program is shown to everyone who joins it.
+  await p2.getByText(t.program.by('Organization', 'https://github.com/edouardkne/chanjosure')).waitFor()
   await manager.role('Manager')
   await p2.getByRole('combobox').selectOption('new')
   await p2.getByLabel(t.register.clinicName).fill('Clinic E2E')

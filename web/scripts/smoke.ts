@@ -26,7 +26,7 @@ const keys = await Promise.all(Array.from({ length: 5 }, createFunded))
 const [donorId, managerId, clerkId, agentId] = keys.map((k) => k.publicKey())
 const [donor, manager, clerk, agent, parent] = await Promise.all(keys.map(trip))
 
-const program = await step('A donor opens a program: 1 dollar per wasted trip', donor.createProgram('Smoke test', 1, 5))
+const program = await step('A donor opens a program: 1 dollar per wasted trip', donor.createProgram('Smoke test', 1, 5, 'Organization', 'https://github.com/edouardkne/chanjosure'))
 const where = async (id: string) => place(await getProgram(program), id)
 await step('The fund receives 10 dollars', donor.fund(program, 10))
 

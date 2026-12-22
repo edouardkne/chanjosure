@@ -5,7 +5,7 @@
 *Chanjo* means "vaccine" in Swahili. Built on Stellar (Soroban, testnet) for Stellar Hacks: Full Orbit.
 
 - **Live app:** https://edouardkne.github.io/chanjosure/ (French and English)
-- **Contract (testnet):** [`CDTGOFLPNW5KXKO6AAL6G7KAIRZKTDTGTKTR7GQ7N4AOUQ4ALDKM72O2`](https://stellar.expert/explorer/testnet/contract/CDTGOFLPNW5KXKO6AAL6G7KAIRZKTDTGTKTR7GQ7N4AOUQ4ALDKM72O2)
+- **Contract (testnet):** [`CDJ7QP3SR4BHTZE6AD664Q63QEHUS2GOHTOTRUFTADDZUUDXQYCNP7RR`](https://stellar.expert/explorer/testnet/contract/CDJ7QP3SR4BHTZE6AD664Q63QEHUS2GOHTOTRUFTADDZUUDXQYCNP7RR)
 - **Status:** working prototype on testnet. Everything below that is fictional or not built yet is listed in [What is real, what is not](#what-is-real-what-is-not).
 
 ## The problem
@@ -89,15 +89,15 @@ From an automated run of the full story on the contract above, with the fee each
 
 | Step | Transaction | Fee |
 |---|---|---|
-| A donor opens a program | [cf753e26…](https://stellar.expert/explorer/testnet/tx/cf753e263504fb96ff1a923072c692b9861446b003e307fdb40ab14792183644) | 67.41 |
-| A manager registers a clinic | [cb3a0d76…](https://stellar.expert/explorer/testnet/tx/cb3a0d76012554092427066f89f5c3313a74b9f5acabdf0ffb27f71d04f1acf4) | 118.46 |
-| The donor approves the clinic | [028323f4…](https://stellar.expert/explorer/testnet/tx/028323f46d5df39718a28be26bec98aca54cb34edbf068779d7a2692a8bd27bf) | 0.0004 |
-| A clerk announces the day | [dc0268d3…](https://stellar.expert/explorer/testnet/tx/dc0268d39a4e4d19ec98d05b8eb112467d29205df02aaf6b0c631a617c250771) | 103.44 |
-| A family takes one slip for 3 children | [6f5bef97…](https://stellar.expert/explorer/testnet/tx/6f5bef97b523d5f0323b1d3758fcb91320bbc645ccda5f47ba3183b8dce42604) | 71.62 |
-| BCG is missing, the refund opens | [9df6156a…](https://stellar.expert/explorer/testnet/tx/9df6156af5c1241587d79e2993047ad167fb7331af6e554c4ca6b287fa72a4d9) | 0.66 |
-| An agent pays the family back | [b08326ac…](https://stellar.expert/explorer/testnet/tx/b08326ac0d790a1bea67357998de66bee8813574f7503b0da2c8e841538cbba3) | 0.0011 |
+| A donor opens a program | [f3c4867d…](https://stellar.expert/explorer/testnet/tx/f3c4867d0250c4b6a5092f412c0b1d0dcb7d66921dd1ce5202871eb940c0e580) | 0.108 |
+| A manager registers a clinic | [8e509123…](https://stellar.expert/explorer/testnet/tx/8e5091233ef643524a56fe2a31152708978725a769ad58ea1d4b72b0b0501e0e) | 0.149 |
+| The donor approves the clinic | [8033d5f9…](https://stellar.expert/explorer/testnet/tx/8033d5f9fd165f1a48de3a0373b81f15b7ddab4729046b0462a63585ba3a4c24) | 0.0004 |
+| A clerk announces the day | [4f313aec…](https://stellar.expert/explorer/testnet/tx/4f313aec5612bc5f3ed408568e9e1ff578314629071e9c0bbcb98f8415038419) | 0.129 |
+| A family takes one slip for 3 children | [a30ea7d8…](https://stellar.expert/explorer/testnet/tx/a30ea7d8ad383bd8f50829e3bb2fd1c95ed97d1317110f476e78177af97239e0) | 0.089 |
+| BCG is missing, the refund opens | [aa020182…](https://stellar.expert/explorer/testnet/tx/aa0201828ebae2e216c9ff6df88211f35e8e7d301ce51e1eba6b130b27ba91eb) | 0.0016 |
+| An agent pays the family back | [fb2654ad…](https://stellar.expert/explorer/testnet/tx/fb2654adfcc8100f88d5d7326b16596b07c8864663cfe3165d2a9128d44795a0) | 0.0011 |
 
-The high fees are testnet's storage rent, which rose sharply in December 2026: every new record pays rent up front. Steps that only change a record cost under one XLM. Testnet is reset from time to time; if a link is gone, run `npm run smoke` to create new ones.
+Steps that create a record pay storage rent up front; on 22 December 2026 testnet rent briefly rose more than a hundredfold before falling back, so fees can vary. Testnet is reset from time to time; if a link is gone, run `npm run smoke` to create new ones.
 
 ## How it is built
 
@@ -109,6 +109,7 @@ web/scripts                 smoke test on testnet, end-to-end browser test
 ```
 
 - **Only programs paid in the network's XLM open in the app.** The contract lets anyone open a program with any token; the app refuses the others, so an agent never hands out cash against a token of no value.
+- **Who opens a program is said, never who they are.** A donor says whether it is an organisation, which may show a public `https://` website so clinics and agents can check it, or a private person, who publishes nothing but the program's name.
 - **Contract rules:** one key holds one role per program; refused requests are erased; at most 20 requests wait at once, so a flood cannot block the donor; a new manager replaces a lost phone; a suspended clinic makes no new promise but settles the slips it gave; a daily limit of slips per clinic.
 - **Client:** the public state is read with one `overview` call; recent public events give the history and who did what. Every phone refreshes by itself every few seconds.
 - **Accounts:** a key is created on the phone and sealed with the PIN (PBKDF2, 600,000 rounds, AES-GCM). Five wrong PINs lock the account for 1, then 5, then 30 minutes; it locks after 10 idle minutes.

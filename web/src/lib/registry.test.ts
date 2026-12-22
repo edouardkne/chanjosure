@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { checkCode, place, type ProgramState } from './registry'
+import { checkCode, goodWebsite, place, type ProgramState } from './registry'
 
 const state = (over: Partial<ProgramState> = {}): ProgramState => ({
-  id: 7, name: 'P', admin: 'GDONOR', amount: 1, dailyCap: 20, funds: { balance: 50, reserved: 0, paid: 0 },
+  id: 7, name: 'P', admin: 'GDONOR', donor: 'Individual', website: '', amount: 1, dailyCap: 20, funds: { balance: 50, reserved: 0, paid: 0 },
   centers: [
     { id: 1, name: 'A', town: 'X', access: 'Active', offered: [], stock: {}, kept: 0, broken: 0 },
     { id: 2, name: 'B', town: 'X', access: 'Pending', offered: [], stock: {}, kept: 0, broken: 0 },
@@ -33,4 +33,12 @@ describe('place', () => {
 
 it('makes a check code two people can compare on the phone', () => {
   expect(checkCode('GABCDEFGHIJKLMNOPQRSTUVWXYZ')).toBe('STUV-WXYZ')
+})
+
+describe('goodWebsite', () => {
+  it('accepts nothing, or a secure address without spaces', () => {
+    expect(goodWebsite('')).toBe(true)
+    expect(goodWebsite('https://example.org/vaccines')).toBe(true)
+    for (const bad of ['http://example.org', 'https://', 'https://exa mple.org', 'example.org', `https://${'a'.repeat(100)}.org`]) expect(goodWebsite(bad)).toBe(false)
+  })
 })
