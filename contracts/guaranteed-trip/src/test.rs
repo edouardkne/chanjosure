@@ -2,7 +2,9 @@ extern crate std;
 use super::*;
 use soroban_sdk::{
     symbol_short,
-    testutils::{Address as _, Events as _, Ledger},
+    testutils::{
+        storage::Instance as _, storage::Persistent as _, Address as _, Events as _, Ledger,
+    },
     token::{StellarAssetClient, TokenClient},
     vec, Address, Bytes, BytesN, Env, String, Symbol, Vec,
 };
@@ -1031,4 +1033,42 @@ fn one_call_shows_the_whole_program() {
         (clerk.role, clerk.center, clerk.access),
         (Role::Clerk, t.s.center, Access::Active)
     );
+}
+
+/// Rent is paid on every byte kept alive, and the contract's code is large:
+/// ordinary writes must not lengthen its life, and entries are renewed rarely.
+#[test]
+fn writes_do_not_pay_rent_for_the_contract_code() {
+    let s = setup();
+    let id = s.client.address.clone();
+    let instance = || {
+        s.env
+            .as_contract(&id, || s.env.storage().instance().get_ttl())
+    };
+    let before = instance();
+    let seq = s.env.ledger().sequence();
+    s.env.ledger().set_sequence_number(seq + 100);
+    s.announce(true);
+    assert_eq!(instance(), before - 100);
+}
+
+#[test]
+fn an_entry_is_renewed_only_when_its_life_runs_short() {
+    let s = setup();
+    let id = s.client.address.clone();
+    let key = storage::Key::Center(s.program, s.center);
+    let ttl = || {
+        s.env
+            .as_contract(&id, || s.env.storage().persistent().get_ttl(&key))
+    };
+    let start = ttl();
+    let seq = s.env.ledger().sequence();
+    s.env.ledger().set_sequence_number(seq + 10 * 17_280);
+    s.announce(true);
+    assert_eq!(ttl(), start - 10 * 17_280);
+    s.env
+        .ledger()
+        .set_sequence_number(seq + start - 20 * 17_280);
+    s.announce(true);
+    assert!(ttl() >= 100 * 17_280);
 }
