@@ -1,5 +1,7 @@
 name: Measure testnet fees
-on: workflow_dispatch
+on:
+  push:
+    branches: [diagnose-fees]
 jobs:
   fees:
     runs-on: ubuntu-latest
