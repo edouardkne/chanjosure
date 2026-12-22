@@ -5,7 +5,7 @@
 *Chanjo* means "vaccine" in Swahili. Built on Stellar (Soroban, testnet) for Stellar Hacks: Full Orbit.
 
 - **Live app:** https://edouardkne.github.io/chanjosure/ (French and English)
-- **Contract (testnet):** [`CBO4A6I3KFC4CD7XNT46ZIDJ6NF464CWHTXFOEUOBCDNJHJKZCZKZWG7`](https://stellar.expert/explorer/testnet/contract/CBO4A6I3KFC4CD7XNT46ZIDJ6NF464CWHTXFOEUOBCDNJHJKZCZKZWG7)
+- **Contract (testnet):** [`CDTGOFLPNW5KXKO6AAL6G7KAIRZKTDTGTKTR7GQ7N4AOUQ4ALDKM72O2`](https://stellar.expert/explorer/testnet/contract/CDTGOFLPNW5KXKO6AAL6G7KAIRZKTDTGTKTR7GQ7N4AOUQ4ALDKM72O2)
 - **Status:** working prototype on testnet. Everything below that is fictional or not built yet is listed in [What is real, what is not](#what-is-real-what-is-not).
 
 ## The problem
