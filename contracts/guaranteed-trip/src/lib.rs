@@ -641,8 +641,13 @@ fn active_member(env: &Env, program: u32, who: &Address) -> Result<Member, Error
     if member.access != Access::Active {
         return Err(Error::NotApproved);
     }
+    // Daily work only reads these; without this they would leave the ledger
+    // after 30 calm days and take every clinic and member with them.
     storage::renew(env, &Key::Members(program));
     storage::renew(env, &Key::Program(program));
+    if storage::get::<Vec<u32>>(env, &Key::Centers(program)).is_some() {
+        storage::renew(env, &Key::Centers(program));
+    }
     Ok(member)
 }
 

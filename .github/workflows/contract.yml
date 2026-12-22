@@ -43,6 +43,12 @@ jobs:
       - name: Deploy with a throwaway account
         run: |
           stellar keys generate trial --fund --network testnet
+          # Testnet rent made the upload cost more than one Friendbot account
+          # holds (10,000 XLM), so a second throwaway account tops it up.
+          stellar keys generate topup --fund --network testnet
+          stellar tx new payment --source-account topup --destination "$(stellar keys address trial)" \
+            --amount 99000000000 --network testnet
+          ls -l guaranteed_trip.wasm
           id=$(stellar contract deploy --wasm guaranteed_trip.wasm --source-account trial --network testnet)
           echo "Contract: $id"
           echo "VITE_CONTRACT_ID=$id" >> "$GITHUB_ENV"
