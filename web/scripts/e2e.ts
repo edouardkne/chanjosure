@@ -44,7 +44,8 @@ function person(page: Page, t: Texts, who: string) {
       await page.getByLabel(t.register.pin).fill(PIN)
       await page.getByLabel(t.register.again).fill(PIN)
     },
-    role: (id: keyof Texts['roles']) => page.getByRole('radio', { name: t.roles[id].name }).check(),
+    // A click, not a check: once chosen, the list of roles leaves the page.
+    role: (id: keyof Texts['roles']) => page.getByRole('radio', { name: t.roles[id].name }).click(),
     async checkCode() {
       const code = (await page.locator('main').innerText()).match(CHECK)
       assert.ok(code, `${who} shows a check code`)
