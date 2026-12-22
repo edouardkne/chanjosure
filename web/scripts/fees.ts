@@ -19,9 +19,9 @@ const tx = new TransactionBuilder(account, { fee: '100', networkPassphrase: PASS
   .build()
 const sim = await server.simulateTransaction(tx)
 if (rpc.Api.isSimulationError(sim)) throw new Error(sim.error)
-const r = sim.transactionData.build().resources()
 console.log('create_program: resourceFee XLM', Number(sim.minResourceFee) / 1e7)
-console.log('write bytes', r.writeBytes(), 'disk read bytes', r.diskReadBytes())
+const b = sim.transactionData
+const r = { footprint: () => ({ readWrite: () => b.getReadWrite(), readOnly: () => b.getReadOnly() }) }
 for (const k of r.footprint().readWrite()) console.log(' rw', k.switch().name, k.switch().name === 'contractData' ? k.contractData().durability().name : '')
 for (const k of r.footprint().readOnly()) console.log(' ro', k.switch().name)
 const ttl = await server.getLedgerEntries(...r.footprint().readOnly(), ...r.footprint().readWrite())
