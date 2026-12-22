@@ -53,7 +53,7 @@ export const en = {
 
   program: {
     title: 'Which program?',
-    intro: 'Open the link you received, or type the program number.',
+    intro: 'The donor who opened the program shares its link and number, often by WhatsApp. Open that link, or type the number. No program yet? Go back and open a trial program, or register as a donor.',
     label: 'Program number',
     open: 'Open',
     other: 'Another program',
