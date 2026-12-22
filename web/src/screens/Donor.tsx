@@ -1,9 +1,10 @@
-import { useId, useState } from 'react'
+import { useCallback, useEffect, useId, useState } from 'react'
 import { type Label, useTexts, vaccineName } from '../i18n'
+import { overdue } from '../lib/history'
 import { programLink, trialLink } from '../lib/links'
 import type { Center, Member, ProgramState } from '../lib/registry'
 import { createTrial, savedTrial } from '../lib/trial'
-import { getProgram, type TripClient } from '../lib/trip'
+import { eventReader, getProgram, LONG_LOOK_BACK, type TripClient } from '../lib/trip'
 import Field from '../ui/Field'
 import { CurrencyPicker, useMoney } from '../ui/Money'
 import StockTag from '../ui/StockTag'
@@ -145,7 +146,7 @@ function AddClinic({ busy, add }: { busy: boolean; add(name: string, town: strin
   )
 }
 
-function Fund({ state: { id: program, funds, dailyCap }, busy, send }: { state: ProgramState; busy: boolean; send: Send }) {
+function Fund({ state: { id: program, funds, dailyCap, amount }, busy, send }: { state: ProgramState; busy: boolean; send: Send }) {
   const t = useTexts()
   const money = useMoney()
   const id = useId()
@@ -169,6 +170,7 @@ function Fund({ state: { id: program, funds, dailyCap }, busy, send }: { state: 
         ))}
       </dl>
       <p className="mt-3 text-slate">{t.money.demo}</p>
+      <Held program={program} amount={amount} busy={busy} send={send} />
       <button
         type="button"
         className="btn mt-4"
@@ -193,6 +195,38 @@ function Fund({ state: { id: program, funds, dailyCap }, busy, send }: { state: 
         </button>
       </form>
     </section>
+  )
+}
+
+/** Slips whose time is over still hold a dollar each, until someone closes them. */
+function Held({ program, amount, busy, send }: { program: number; amount: number; busy: boolean; send: Send }) {
+  const t = useTexts()
+  const money = useMoney()
+  const [hashes, setHashes] = useState<string[]>([])
+  const look = useCallback(async () => {
+    setHashes(overdue(await eventReader(program, LONG_LOOK_BACK)(), Date.now()))
+  }, [program])
+  useEffect(() => {
+    look().catch(() => {})
+  }, [look])
+  if (!hashes.length) return null
+  const release = async () => {
+    const run = async (me: TripClient) => {
+      let last = { txHash: '' }
+      // One slip per transaction: a slip someone else closed meanwhile is simply skipped.
+      for (const hash of hashes) last = await me.expireHash(program, hash).catch(() => last)
+      return last
+    }
+    if (await send(['released', hashes.length], run, () => true)) await look().catch(() => {})
+  }
+  return (
+    <div className="mt-5 max-w-2xl rounded-md border-l-8 border-gone bg-ice px-4 py-3">
+      <p className="font-bold">{t.funder.held(hashes.length, money(hashes.length * amount))}</p>
+      <p className="mt-1">{t.funder.heldNote}</p>
+      <button type="button" className="btn mt-3" disabled={busy} onClick={() => void release()}>
+        {t.funder.release}
+      </button>
+    </div>
   )
 }
 

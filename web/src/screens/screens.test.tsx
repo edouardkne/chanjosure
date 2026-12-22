@@ -13,7 +13,7 @@ import Register from './Register'
 import Space from './Space'
 
 vi.mock('../lib/accounts', () => ({ createFunded: async () => Keypair.random() }))
-vi.mock('../lib/trip', async (real) => ({ ...(await real<typeof chain>()), getProgram: vi.fn(), getCode: vi.fn(), trip: vi.fn(), eventReader: () => async () => [] }))
+vi.mock('../lib/trip', async (real) => ({ ...(await real<typeof chain>()), getProgram: vi.fn(), getCode: vi.fn(), trip: vi.fn(), eventReader: vi.fn(() => async () => []) }))
 
 const CODE = '7K3QX-9MZ4T'
 const [donor, manager, clerk, agent, stranger] = Array.from({ length: 5 }, () => Keypair.random())
@@ -129,6 +129,14 @@ describe('Donor', () => {
     cleanup()
     enter(donor)
     expect(first()).toBe('Requests waiting')
+  })
+  it('releases the money held by slips nobody used', async () => {
+    const taken = { name: 'taken', subject: 1, value: { code_hash: 'ab'.repeat(32), vaccines: ['bcg'], children: 1 }, at: Date.now() - 2 * 86_400_000, txHash: 't' }
+    vi.mocked(chain.eventReader).mockImplementation(() => async () => [taken])
+    enter(donor)
+    expect(await screen.findByText('1 unused slip still holds $1.00.')).toBeTruthy()
+    press('Release this money')
+    await waitFor(() => expect(client.expireHash).toHaveBeenCalledWith(7, 'ab'.repeat(32)))
   })
   it('adds a clinic', async () => {
     enter(donor)
