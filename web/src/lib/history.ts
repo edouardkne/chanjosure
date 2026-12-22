@@ -61,17 +61,17 @@ export function expected(events: ChainEvent[], center: number, now: number): { t
 }
 
 /**
- * Slips whose time is over but whose dollar is still held: taken and never
- * settled within 24 hours, or opened for a refund nobody collected in 7 days.
- * Anyone can close them with `expire`; until then the fund cannot use that money.
+ * The open slips known so far, each with the moment its money can be freed.
+ * Public servers forget events after about a week, which is exactly when an
+ * uncollected refund becomes overdue, so the donor's phone keeps this list.
  */
-export function overdue(events: ChainEvent[], now: number): string[] {
-  const deadline = new Map<string, number>()
+export function watch(seen: Record<string, number>, events: ChainEvent[]): Record<string, number> {
+  const open = { ...seen }
   for (const { name, value, at } of events) {
     const hash = String(value.code_hash)
-    if (name === 'taken') deadline.set(hash, at + DAY)
-    else if (name === 'wasted' && deadline.has(hash)) deadline.set(hash, at + 7 * DAY)
-    else if (name === 'kept' || name === 'paid' || name === 'expired') deadline.delete(hash)
+    if (name === 'taken') open[hash] = at + DAY
+    else if (name === 'wasted') open[hash] = at + 7 * DAY
+    else if (name === 'kept' || name === 'paid' || name === 'expired') delete open[hash]
   }
-  return [...deadline].filter(([, end]) => now >= end).map(([hash]) => hash)
+  return open
 }

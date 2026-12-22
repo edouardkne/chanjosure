@@ -181,6 +181,12 @@ export async function getCode(program: number, code: string): Promise<CodeInfo> 
   return { ...raw, deadline, state: open && Date.now() >= deadline ? 'Expired' : raw.state.tag }
 }
 
+/** A slip's state as the contract keeps it, found by its public hash. */
+export async function codeState(program: number, hash: string): Promise<CodeState> {
+  const code_hash = Uint8Array.from(hash.match(/../g) ?? [], (b) => parseInt(b, 16))
+  return (await read<Result<{ state: Tagged<CodeState> }>>('code', { program, code_hash })).unwrap().state.tag
+}
+
 const server = new rpc.Server(RPC_URL)
 
 const hex = (bytes: Uint8Array) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
