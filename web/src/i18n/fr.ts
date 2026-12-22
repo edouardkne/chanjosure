@@ -50,7 +50,7 @@ export const fr: Texts = {
 
   program: {
     title: 'Quel programme\u00a0?',
-    intro: 'Ouvrez le lien reçu, ou tapez le numéro du programme.',
+    intro: 'Le bailleur qui a ouvert le programme partage son lien et son numéro, souvent par WhatsApp. Ouvrez ce lien, ou tapez le numéro. Pas encore de programme\u00a0? Revenez en arrière et ouvrez un programme d’essai, ou inscrivez-vous comme bailleur.',
     label: 'Numéro du programme',
     open: 'Ouvrir',
     other: 'Un autre programme',
