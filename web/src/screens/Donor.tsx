@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useId, useState } from 'react'
 import { type Label, useTexts, vaccineName } from '../i18n'
-import { overdue } from '../lib/history'
+import { watch } from '../lib/history'
 import { programLink, trialLink } from '../lib/links'
 import type { Center, Member, ProgramState } from '../lib/registry'
 import { createTrial, savedTrial } from '../lib/trial'
-import { eventReader, getProgram, LONG_LOOK_BACK, type TripClient } from '../lib/trip'
+import { codeState, eventReader, getProgram, LONG_LOOK_BACK, type TripClient } from '../lib/trip'
 import Field from '../ui/Field'
 import { CurrencyPicker, useMoney } from '../ui/Money'
 import StockTag from '../ui/StockTag'
@@ -204,7 +204,29 @@ function Held({ program, amount, busy, send }: { program: number; amount: number
   const money = useMoney()
   const [hashes, setHashes] = useState<string[]>([])
   const look = useCallback(async () => {
-    setHashes(overdue(await eventReader(program, LONG_LOOK_BACK)(), Date.now()))
+    const memory = `chanjosure-held-${program}`
+    let seen: Record<string, number> = {}
+    try {
+      seen = JSON.parse(localStorage.getItem(memory) ?? '{}') ?? {}
+    } catch {
+      // Nothing remembered yet.
+    }
+    const open = watch(seen, await eventReader(program, LONG_LOOK_BACK)())
+    const now = Date.now()
+    const due: string[] = []
+    // The chain has the last word: a slip settled while its events were forgotten is dropped.
+    for (const [hash, end] of Object.entries(open)) {
+      if (now < end) continue
+      const state = await codeState(program, hash).catch(() => 'Unknown')
+      if (state === 'Reserved' || state === 'Claimable') due.push(hash)
+      else if (state !== 'Unknown') delete open[hash]
+    }
+    try {
+      localStorage.setItem(memory, JSON.stringify(open))
+    } catch {
+      // Private mode: only what the public record still shows.
+    }
+    setHashes(due)
   }, [program])
   useEffect(() => {
     look().catch(() => {})

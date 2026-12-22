@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { type ChainEvent, expected, history, overdue } from './history'
+import { type ChainEvent, expected, history, watch } from './history'
 
 const HOUR = 3_600_000
 let tx = 0
@@ -51,6 +51,18 @@ it('finds the slips whose time is over and whose money is still held', () => {
     ev('taken', 1, { code_hash: 'closed', vaccines: ['bcg'], children: 1 }, 0),
     ev('expired', 7, { code_hash: 'closed' }, 30 * H),
   ]
-  expect(overdue(events, 30 * H)).toEqual(['never-came'])
-  expect(overdue(events, 8 * 24 * H)).toEqual(['never-came', 'not-yet', 'never-paid'])
+  const due = (now: number) => Object.entries(watch({}, events)).filter(([, end]) => now >= end).map(([hash]) => hash)
+  expect(due(30 * H)).toEqual(['never-came'])
+  expect(due(8 * 24 * H)).toEqual(['never-came', 'not-yet', 'never-paid'])
+})
+
+it('remembers open slips after their events are gone from the public record', () => {
+  const H = HOUR
+  const seen = { old: 7 * 24 * H, gone: 24 * H }
+  const events = [
+    ev('wasted', 1, { by: 'G', code_hash: 'lost-taken', missing: ['bcg'] }, H),
+    ev('taken', 1, { code_hash: 'fresh', vaccines: ['bcg'], children: 1 }, 2 * H),
+    ev('paid', 'GA', { code_hash: 'gone', amount: 10_000_000n }, 3 * H),
+  ]
+  expect(watch(seen, events)).toEqual({ old: 7 * 24 * H, 'lost-taken': 7 * 24 * H + H, fresh: 26 * H })
 })
