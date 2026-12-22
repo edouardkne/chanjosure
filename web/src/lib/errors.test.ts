@@ -13,6 +13,7 @@ describe('errorMessage', () => {
   })
   it('keeps our own messages', () => {
     expect(errorMessage(new Error('Invalid code'))).toBe('This code is not valid. Check the 10 characters.')
+    expect(errorMessage(new Error('Unknown currency'))).toBe('This program does not pay in test XLM, so ChanjoSure does not open it.')
   })
   it('never shows a raw technical message', () => {
     expect(errorMessage(new TypeError('fetch failed'))).toBe('The test network did not answer. Check your connection and try again.')

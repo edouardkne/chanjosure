@@ -336,6 +336,7 @@ export const en = {
       13: 'This account already has a role in this program.',
       14: 'Too many requests are waiting. Try again later.',
     } as Record<number, string | undefined>,
+    currency: 'This program does not pay in test XLM, so ChanjoSure does not open it.',
     invalidCode: 'This code is not valid. Check the 10 characters.',
     notRecorded: 'The connection dropped and nothing was recorded. You can safely try again.',
     unknownOutcome: 'The connection dropped and we cannot read the network yet. Wait for your connection, then refresh this page.',

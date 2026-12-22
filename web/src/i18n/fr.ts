@@ -332,6 +332,7 @@ export const fr: Texts = {
       13: 'Ce compte a déjà un rôle dans ce programme.',
       14: 'Trop de demandes sont en attente. Réessayez plus tard.',
     },
+    currency: 'Ce programme ne paie pas en XLM de test : ChanjoSure ne l’ouvre pas.',
     invalidCode: 'Ce code n’est pas valable. Vérifiez les 10 caractères.',
     notRecorded: 'La connexion a coupé et rien n’a été enregistré. Vous pouvez réessayer sans risque.',
     unknownOutcome: 'La connexion a coupé et le réseau reste illisible. Attendez le retour de la connexion, puis actualisez cette page.',

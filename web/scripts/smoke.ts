@@ -67,7 +67,12 @@ assert.equal((await getCode(program, b)).state, 'Paid')
 // People who register at the same instant must all get through.
 const crowd = await Promise.all(Array.from({ length: 3 }, createFunded))
 await Promise.all(crowd.map(async (key, i) => step(`Agent ${i + 1} of 3 registers at the same time`, (await trip(key)).registerAgent(program, `Crowd ${i}`))))
-const state = await getProgram(program)
+// A public server can answer from one ledger behind: read again until all three show.
+let state = await getProgram(program)
+for (let i = 0; i < 10 && !crowd.every((key) => place(state, key.publicKey()).status === 'waiting'); i++) {
+  await new Promise((done) => setTimeout(done, 2000))
+  state = await getProgram(program)
+}
 for (const key of crowd) assert.equal(place(state, key.publicKey()).status, 'waiting')
 assert.deepEqual(state.funds, { balance: 9, reserved: 0, paid: 1 })
 assert.deepEqual([state.centers[0].kept, state.centers[0].broken, state.centers[0].access], [1, 1, 'Suspended'])

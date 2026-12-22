@@ -148,15 +148,25 @@ type RawStock = { state: Tagged<Stock>; since: bigint }
 /** Maps come back from the network as lists of pairs. */
 type Pairs<K, V> = [K, V][]
 interface RawOverview {
-  program: { name: string; admin: string; amount: bigint; daily_cap: number }
+  program: { name: string; admin: string; token: string; amount: bigint; daily_cap: number }
   funds: { balance: bigint; reserved: bigint; paid: number }
   centers: { id: number; name: string; town: string; access: Tagged<Access>; offered: string[]; stock: Pairs<string, RawStock>; kept: number; broken: number }[]
   members: Pairs<string, { role: Tagged<MemberRole>; center: number; name: string; access: Tagged<Access> }>
 }
 
 /** Everything public about a program, in one call. */
+/**
+ * Anyone can open a program straight on the contract, with any token. One paid
+ * in a token of its own would have agents hand out cash for nothing, so only
+ * the network's XLM is accepted.
+ */
+export function checkCurrency(token: string): void {
+  if (token !== TOKEN_ID) throw new Error('Unknown currency')
+}
+
 export async function getProgram(id: number): Promise<ProgramState> {
   const { program, funds, centers, members } = (await read<Result<RawOverview>>('overview', { program: id })).unwrap()
+  checkCurrency(program.token)
   return {
     id,
     name: program.name,
