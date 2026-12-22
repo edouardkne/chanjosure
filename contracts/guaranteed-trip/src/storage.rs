@@ -2,11 +2,12 @@ use soroban_sdk::{contracttype, Address, BytesN, Env, IntoVal, Map, TryFromVal, 
 
 use crate::types::{Center, Code, Error, Funds, Member, Program};
 
-/// 120 days, at about one ledger every 5 seconds: longer than most stockouts.
-const KEEP_LEDGERS: u32 = 120 * 17_280;
-/// Rent is charged on every byte kept alive, so an entry is renewed only when
-/// it has less than 30 days left, not on every write.
-const RENEW_BELOW: u32 = 30 * 17_280;
+/// 30 days, at about one ledger every 5 seconds. Rent is charged for every
+/// byte and every day kept, and testnet's rent is high: a month is enough for
+/// a stockout's record while it is used, and each use renews it.
+const KEEP_LEDGERS: u32 = 30 * 17_280;
+/// An entry is renewed only when it has less than a week left, not on every write.
+const RENEW_BELOW: u32 = 7 * 17_280;
 
 #[contracttype]
 #[derive(Clone)]

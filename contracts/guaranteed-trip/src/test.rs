@@ -1066,9 +1066,7 @@ fn an_entry_is_renewed_only_when_its_life_runs_short() {
     s.env.ledger().set_sequence_number(seq + 10 * 17_280);
     s.announce(true);
     assert_eq!(ttl(), start - 10 * 17_280);
-    s.env
-        .ledger()
-        .set_sequence_number(seq + start - 20 * 17_280);
+    s.env.ledger().set_sequence_number(seq + start - 3 * 17_280);
     s.announce(true);
-    assert!(ttl() >= 100 * 17_280);
+    assert_eq!(ttl(), 30 * 17_280);
 }
