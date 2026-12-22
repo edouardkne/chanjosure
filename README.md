@@ -85,18 +85,19 @@ VITE_CONTRACT_ID=<the id printed> npm --prefix web run dev
 
 ## Sample transactions
 
-From an automated run of the full story on the contract above:
+From an automated run of the full story on the contract above, with the fee each step paid in test XLM:
 
-| Step | Transaction |
-|---|---|
-| A donor opens a program | [caafb431…](https://stellar.expert/explorer/testnet/tx/caafb43197362fe0e6f8c4c1452d2de890c1720bdd400e1ec6c640b5fdf6d92a) |
-| The donor approves a clinic | [7a8f26f8…](https://stellar.expert/explorer/testnet/tx/7a8f26f88884721761a67048a016e87dbd5a81dce8cf993bc9fbca483f4c2666) |
-| A clerk announces the day | [a42bfebe…](https://stellar.expert/explorer/testnet/tx/a42bfebe49ff4e0cfe23d715b53c04f6cfb59bb3d287145e3b6e2fe7f7b7907c) |
-| A family takes one slip for 3 children | [71c634c5…](https://stellar.expert/explorer/testnet/tx/71c634c552c4e475ed31c2d67d79eb185532b92528e615a1a53ee1805e51fc43) |
-| BCG is missing, the refund opens | [f8fa3114…](https://stellar.expert/explorer/testnet/tx/f8fa31140f415adc1d0ce67bf33e30bbcc756ee79736516026bcd1afd7409549) |
-| An agent pays the family back | [e49b48f5…](https://stellar.expert/explorer/testnet/tx/e49b48f5797d6c9c88b5461668e6d03153dda43937c17e904769d1e4675ab3c0) |
+| Step | Transaction | Fee |
+|---|---|---|
+| A donor opens a program | [cf753e26…](https://stellar.expert/explorer/testnet/tx/cf753e263504fb96ff1a923072c692b9861446b003e307fdb40ab14792183644) | 67.41 |
+| A manager registers a clinic | [cb3a0d76…](https://stellar.expert/explorer/testnet/tx/cb3a0d76012554092427066f89f5c3313a74b9f5acabdf0ffb27f71d04f1acf4) | 118.46 |
+| The donor approves the clinic | [028323f4…](https://stellar.expert/explorer/testnet/tx/028323f46d5df39718a28be26bec98aca54cb34edbf068779d7a2692a8bd27bf) | 0.0004 |
+| A clerk announces the day | [dc0268d3…](https://stellar.expert/explorer/testnet/tx/dc0268d39a4e4d19ec98d05b8eb112467d29205df02aaf6b0c631a617c250771) | 103.44 |
+| A family takes one slip for 3 children | [6f5bef97…](https://stellar.expert/explorer/testnet/tx/6f5bef97b523d5f0323b1d3758fcb91320bbc645ccda5f47ba3183b8dce42604) | 71.62 |
+| BCG is missing, the refund opens | [9df6156a…](https://stellar.expert/explorer/testnet/tx/9df6156af5c1241587d79e2993047ad167fb7331af6e554c4ca6b287fa72a4d9) | 0.66 |
+| An agent pays the family back | [b08326ac…](https://stellar.expert/explorer/testnet/tx/b08326ac0d790a1bea67357998de66bee8813574f7503b0da2c8e841538cbba3) | 0.0011 |
 
-Testnet is reset from time to time; if a link is gone, run `npm run smoke` to create new ones.
+The high fees are testnet's storage rent, which rose sharply in December 2026: every new record pays rent up front. Steps that only change a record cost under one XLM. Testnet is reset from time to time; if a link is gone, run `npm run smoke` to create new ones.
 
 ## How it is built
 
@@ -119,6 +120,10 @@ web/scripts                 smoke test on testnet, end-to-end browser test
 - **A PIN cannot be recovered.** The account lives on one phone; losing it means registering again and being approved again.
 - **Families without a smartphone** would rely on a community health worker; that path is described, not built.
 - **Fraud by collusion** between a clerk and families cannot be fully prevented by code. The design limits it (approvals, daily limit, public record per clerk, alert to the donor) and leaves the last word to people.
+- **Records are kept 30 days and renewed while the program is used.** Any action by an approved member renews the program, its clinic list and its members; a clinic renews itself when it announces. A slip or a clinic left unused for 30 days leaves the live ledger; its history stays in the public events. The contract itself is kept about 120 days after deployment and has to be extended before then.
+- **Anyone can take a slip**, because families have no account. A flood of fake slips can only fill a clinic's daily limit; it cannot move money, and the donor can release what they hold.
+- **A slip code has 50 random bits.** Its hash is public, so an approved agent with heavy computing power could in principle find one code and claim its 1 dollar refund. It would cost far more than the dollar it pays.
+- **A program holds at most 100 members and 40 clinics**, kept small so every read stays cheap.
 - The vaccine schedule follows [UNICEF DR Congo](https://www.unicef.org/drcongo/calendrier-vaccinal-enfants-rdc). Malaria vaccine is off by default because not every province has it yet.
 
 ## Credits

@@ -1070,3 +1070,23 @@ fn an_entry_is_renewed_only_when_its_life_runs_short() {
     s.announce(true);
     assert_eq!(ttl(), 30 * 17_280);
 }
+
+#[test]
+fn records_that_daily_work_only_reads_are_kept_alive_too() {
+    let s = setup();
+    let id = s.client.address.clone();
+    let ttl = |key: &storage::Key| {
+        s.env
+            .as_contract(&id, || s.env.storage().persistent().get_ttl(key))
+    };
+    let program = storage::Key::Program(s.program);
+    let members = storage::Key::Members(s.program);
+    let centers = storage::Key::Centers(s.program);
+    let start = ttl(&program).min(ttl(&members)).min(ttl(&centers));
+    let seq = s.env.ledger().sequence();
+    s.env.ledger().set_sequence_number(seq + start - 3 * 17_280);
+    s.announce(true);
+    assert_eq!(ttl(&program), 30 * 17_280);
+    assert_eq!(ttl(&members), 30 * 17_280);
+    assert_eq!(ttl(&centers), 30 * 17_280);
+}
