@@ -25,6 +25,6 @@ const keys = [...b.getReadOnly(), ...b.getReadWrite()].map((k) => (typeof k === 
 console.log('read-only', b.getReadOnly().length, 'read-write', b.getReadWrite().length)
 const ttl = await server.getLedgerEntries(...keys)
 const latest = (await server.getLatestLedger()).sequence
-for (const e of ttl.entries) console.log(' entry', e.key.switch().name + (e.key.switch().name === 'contractData' ? '/' + e.key.contractData().key().switch().name : ''), 'live until', e.liveUntilLedgerSeq, 'days left', e.liveUntilLedgerSeq ? Math.round((e.liveUntilLedgerSeq - latest) / 17280) : '-', 'bytes', e.val.toXDR().length)
+for (const e of ttl.entries) console.log(' entry', 'live until', e.liveUntilLedgerSeq, 'days left', e.liveUntilLedgerSeq ? Math.round((e.liveUntilLedgerSeq - latest) / 17280) : '-', 'bytes', e.val.toXDR().length)
 console.log('state changes', (sim.stateChanges ?? []).length)
 void xdr
