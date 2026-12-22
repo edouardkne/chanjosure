@@ -108,6 +108,7 @@ web/scripts                 smoke test on testnet, end-to-end browser test
 .github/workflows           contract, web, and Pages (build, deploy, replay the demo on the live site)
 ```
 
+- **Only programs paid in the network's XLM open in the app.** The contract lets anyone open a program with any token; the app refuses the others, so an agent never hands out cash against a token of no value.
 - **Contract rules:** one key holds one role per program; refused requests are erased; at most 20 requests wait at once, so a flood cannot block the donor; a new manager replaces a lost phone; a suspended clinic makes no new promise but settles the slips it gave; a daily limit of slips per clinic.
 - **Client:** the public state is read with one `overview` call; recent public events give the history and who did what. Every phone refreshes by itself every few seconds.
 - **Accounts:** a key is created on the phone and sealed with the PIN (PBKDF2, 600,000 rounds, AES-GCM). Five wrong PINs lock the account for 1, then 5, then 30 minutes; it locks after 10 idle minutes.

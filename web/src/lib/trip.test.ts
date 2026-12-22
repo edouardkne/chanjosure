@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { contractErrorCode } from './errors'
-import { explorerUrl, fromStroops, submit, toStroops, patiently, retry } from './trip'
+import { TOKEN_ID } from './config'
+import { checkCurrency, explorerUrl, fromStroops, submit, toStroops, patiently, retry } from './trip'
 
 const ok = <T,>(value: T) => ({ unwrap: () => value })
 const sent = (status: string) => ({
@@ -101,4 +102,11 @@ it('waits when the public testnet server is too busy to prepare a transaction', 
   const down = vi.fn().mockRejectedValue({ code: -32004, message: 'preflight queue full; retry later' })
   await expect(retry(down, 3, 0)).rejects.toMatchObject({ code: -32004 })
   expect(down).toHaveBeenCalledTimes(3)
+})
+
+describe('checkCurrency', () => {
+  it('opens only programs that pay in the network’s own XLM', () => {
+    expect(() => checkCurrency(TOKEN_ID)).not.toThrow()
+    expect(() => checkCurrency('CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA')).toThrow('Unknown currency')
+  })
 })
