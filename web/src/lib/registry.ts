@@ -61,3 +61,9 @@ export const checkCode = (address: string): string => `${address.slice(-8, -4)}-
 /** Empty, or an `https://` address without spaces, as the contract accepts it. */
 export const goodWebsite = (site: string): boolean =>
   !site || (site.length > 8 && site.length <= 100 && site.startsWith('https://') && !/[\s\x00-\x1f]/.test(site))
+
+/** The address as typed, with the `https://` most people leave out. */
+export const website = (typed: string): string => {
+  const site = typed.trim()
+  return !site || site.includes('://') ? site : `https://${site}`
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkCode, goodWebsite, place, type ProgramState } from './registry'
+import { checkCode, goodWebsite, place, website, type ProgramState } from './registry'
 
 const state = (over: Partial<ProgramState> = {}): ProgramState => ({
   id: 7, name: 'P', admin: 'GDONOR', donor: 'Individual', website: '', amount: 1, dailyCap: 20, funds: { balance: 50, reserved: 0, paid: 0 },
@@ -40,5 +40,16 @@ describe('goodWebsite', () => {
     expect(goodWebsite('')).toBe(true)
     expect(goodWebsite('https://example.org/vaccines')).toBe(true)
     for (const bad of ['http://example.org', 'https://', 'https://exa mple.org', 'example.org', `https://${'a'.repeat(100)}.org`]) expect(goodWebsite(bad)).toBe(false)
+  })
+})
+
+describe('website', () => {
+  it('adds the secure prefix people leave out', () => {
+    expect(website(' www.monsite.org ')).toBe('https://www.monsite.org')
+    expect(website('monsite.org')).toBe('https://monsite.org')
+    expect(website('https://monsite.org')).toBe('https://monsite.org')
+    expect(website('')).toBe('')
+    // An insecure address is not quietly turned into another one.
+    expect(website('http://monsite.org')).toBe('http://monsite.org')
   })
 })
