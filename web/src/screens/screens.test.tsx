@@ -284,6 +284,11 @@ describe('Register', () => {
     expect(saved).toContain('"role":"Clerk"')
     expect(saved).not.toContain(done.mock.calls[0][1].secret())
   })
+  it('says what a trial program is when it comes from the trial button', () => {
+    render(<Register first="Funder" onProgram={vi.fn()} onDone={vi.fn()} onBack={vi.fn()} />)
+    expect(screen.getByRole('heading', { name: 'Open a trial program' })).toBeTruthy()
+    expect(screen.getByText(/test money/)).toBeTruthy()
+  })
   it('lets a person change the role they chose', () => {
     show(program())
     fireEvent.click(screen.getByRole('radio', { name: /^Clinic clerk/ }))
@@ -312,7 +317,7 @@ describe('Register', () => {
     fireEvent.click(screen.getByRole('radio', { name: /^An organisation/ }))
     type(/Website of the organisation/, 'http://fund.example')
     expect(button('Continue')!.disabled).toBe(true)
-    type(/Website of the organisation/, 'https://fund.example')
+    type(/Website of the organisation/, 'fund.example')
     press('Continue')
     pins('480213')
     press('Open my program')

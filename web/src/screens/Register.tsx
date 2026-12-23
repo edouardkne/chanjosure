@@ -4,7 +4,7 @@ import { type Label, say, useTexts } from '../i18n'
 import { createFunded } from '../lib/accounts'
 import { attempt } from '../lib/attempt'
 import { REFUND } from '../lib/config'
-import { goodWebsite, type ProgramState, type Role } from '../lib/registry'
+import { goodWebsite, website as fullAddress, type ProgramState, type Role } from '../lib/registry'
 import { getProgram, trip } from '../lib/trip'
 import { type Account, forgetAccount, goodPin, keepAccount, seal } from '../lib/vault'
 import Alert from '../ui/Alert'
@@ -31,6 +31,8 @@ interface Props {
 export default function Register({ state, first, error: unreadable, onProgram, onDone, onBack }: Props) {
   const t = useTexts()
   const [role, setRole] = useState<Role | undefined>(first)
+  // Came from « Open a trial program » and still opening one.
+  const trial = first === 'Funder' && role === 'Funder'
   const [name, setName] = useState('')
   const [town, setTown] = useState('')
   const [donor, setDonor] = useState<'Organization' | 'Individual'>()
@@ -47,7 +49,7 @@ export default function Register({ state, first, error: unreadable, onProgram, o
   const placed = role === 'Manager' || role === 'Clerk'
   const founding = role === 'Manager' && clinic === NEW
   const named = role === 'Funder' || role === 'Agent' || founding
-  const site = donor === 'Organization' ? website.trim() : ''
+  const site = donor === 'Organization' ? fullAddress(website) : ''
   const described =
     Boolean(role) && (!placed || Boolean(clinic)) && (!named || Boolean(name.trim())) && (!founding || Boolean(town.trim())) && (role !== 'Funder' || (Boolean(donor) && goodWebsite(site)))
   const ready = described && goodPin(pin) && pin === again
@@ -111,7 +113,7 @@ export default function Register({ state, first, error: unreadable, onProgram, o
     </button>
   )
   return (
-    <Page title={t.register.title} note={role !== 'Funder' && state ? `${t.program.named(state.name, state.id)}. ${t.program.by(state.donor, state.website)}` : undefined} aside={back}>
+    <Page title={trial ? t.home.trial : t.register.title} note={trial ? t.register.trialNote : role !== 'Funder' && state ? `${t.program.named(state.name, state.id)}. ${t.program.by(state.donor, state.website)}` : undefined} aside={back}>
       <form
         className="max-w-xl space-y-8"
         onSubmit={(e) => {
@@ -181,7 +183,7 @@ export default function Register({ state, first, error: unreadable, onProgram, o
             {role === 'Funder' && donor === 'Organization' && (
               <>
                 <Field label={t.register.website} note={t.register.websiteNote} type="url" inputMode="url" value={website} maxLength={100} onChange={(e) => setWebsite(e.target.value)} />
-                {!goodWebsite(site) && site.length > 8 && <p className="font-semibold text-gone">{t.register.badWebsite}</p>}
+                {!goodWebsite(site) && website.trim().length > 3 && <p className="font-semibold text-gone">{t.register.badWebsite}</p>}
               </>
             )}
             <button type="button" className="btn btn-main text-lg" disabled={!described} onClick={() => setStep('pin')}>
