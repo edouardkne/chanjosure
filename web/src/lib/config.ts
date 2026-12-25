@@ -1,5 +1,5 @@
 /** Public testnet values. There is no secret in this file. */
-const DEPLOYED = 'CDJ7QP3SR4BHTZE6AD664Q63QEHUS2GOHTOTRUFTADDZUUDXQYCNP7RR'
+const DEPLOYED = 'CD6IOPNJWRPS2LYBJ3JKBF522W6QS2IUAFMBCKHG76FG4NI7LSX4RYDI'
 /** Automated tests can point at a contract deployed for them. */
 export const CONTRACT_ID: string = import.meta.env?.VITE_CONTRACT_ID || globalThis.process?.env?.VITE_CONTRACT_ID || DEPLOYED
 /** Native test XLM. */
