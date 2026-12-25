@@ -1,0 +1,33 @@
+name: deploy
+
+# Deploys the contract the live site uses, on demand. Unlike the test runs,
+# it opens no program on it, so judges only find real ones.
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal --target wasm32v1-none
+          rustup default stable
+      - uses: stellar/stellar-cli@v30.1.0
+      - run: cargo test
+      - run: stellar contract build
+      - name: Deploy
+        run: |
+          wasm=target/wasm32v1-none/release/guaranteed_trip.wasm
+          stellar keys generate deployer --fund --network testnet
+          id=$(stellar contract deploy --wasm "$wasm" --source-account deployer --network testnet)
+          {
+            echo "### Contract deployed"
+            echo ""
+            echo "- Contract: \`$id\`"
+            echo "- Wasm SHA-256: \`$(sha256sum "$wasm" | cut -d' ' -f1)\`"
+            echo "- Commit: \`$GITHUB_SHA\`"
+            echo "- Explorer: https://stellar.expert/explorer/testnet/contract/$id"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Contract: $id"
