@@ -5,7 +5,7 @@
 *Chanjo* means "vaccine" in Swahili. Built on Stellar (Soroban, testnet) for Stellar Hacks: Full Orbit.
 
 - **Live app:** https://edouardkne.github.io/chanjosure/ (French and English)
-- **Contract (testnet):** [`CDJ7QP3SR4BHTZE6AD664Q63QEHUS2GOHTOTRUFTADDZUUDXQYCNP7RR`](https://stellar.expert/explorer/testnet/contract/CDJ7QP3SR4BHTZE6AD664Q63QEHUS2GOHTOTRUFTADDZUUDXQYCNP7RR)
+- **Contract (testnet):** [`CD6IOPNJWRPS2LYBJ3JKBF522W6QS2IUAFMBCKHG76FG4NI7LSX4RYDI`](https://stellar.expert/explorer/testnet/contract/CD6IOPNJWRPS2LYBJ3JKBF522W6QS2IUAFMBCKHG76FG4NI7LSX4RYDI), deployed on 26 December 2026 by the [deploy workflow](https://github.com/edouardkne/chanjosure/actions/runs/51856047043), which shows the commit and the wasm hash.
 - **Status:** working prototype on testnet. Everything below that is fictional or not built yet is listed in [What is real, what is not](#what-is-real-what-is-not).
 
 ## The problem
@@ -85,7 +85,7 @@ VITE_CONTRACT_ID=<the id printed> npm --prefix web run dev
 
 ## Sample transactions
 
-From an automated run of the full story on the contract above, with the fee each step paid in test XLM:
+From an automated run of the full story on a copy of the same contract deployed for that run ([`CDJ7QP3S…`](https://stellar.expert/explorer/testnet/contract/CDJ7QP3SR4BHTZE6AD664Q63QEHUS2GOHTOTRUFTADDZUUDXQYCNP7RR)), with the fee each step paid in test XLM. The live contract only holds real programs.
 
 | Step | Transaction | Fee |
 |---|---|---|
