@@ -190,7 +190,10 @@ def main(film: str, out: str):
 
     listing = work / "list.txt"
     listing.write_text("".join(f"file '{p.resolve()}'\n" for p in parts))
-    run("-f", "concat", "-safe", "0", "-i", str(listing), "-c", "copy", "-movflags", "+faststart", out)
+    # The voice at the loudness of online video, about -16 LUFS.
+    run("-f", "concat", "-safe", "0", "-i", str(listing), "-c:v", "copy",
+        "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "160k", "-ar", str(RATE),
+        "-movflags", "+faststart", out)
     seconds = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", out],
                                    capture_output=True, text=True).stdout)
     print(f"{out}: {seconds:.0f} s, {len(parts)} parts")
