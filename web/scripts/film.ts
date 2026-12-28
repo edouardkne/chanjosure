@@ -56,6 +56,9 @@ const type = async (page: Page, label: string | RegExp, text: string) => {
   await page.getByLabel(label).pressSequentially(text, { delay: 55 })
 }
 async function scene(caption: string, page: Page, act: () => Promise<void>) {
+  // A tab in the background is not painted, so its recording would stay on an old screen.
+  await page.bringToFront()
+  await pause(page, 600)
   const from = Date.now()
   await act()
   await pause(page, 1800)
