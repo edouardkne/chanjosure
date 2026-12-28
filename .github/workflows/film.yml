@@ -1,0 +1,42 @@
+name: film
+
+# Films the whole story on the live site and builds the demo video from it.
+# Every screen in the video is the real app on Stellar testnet.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-inter python3-pil
+      - run: npm ci
+        working-directory: web
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - name: Film the live site
+        working-directory: web
+        run: |
+          contract=$(grep -o "DEPLOYED = 'C[A-Z0-9]*'" src/lib/config.ts | grep -o "C[A-Z0-9]*")
+          npx tsx scripts/film.ts https://edouardkne.github.io/chanjosure/ "$contract" film
+      - name: Build the video
+        working-directory: web
+        run: python3 scripts/compose.py film chanjosure-demo.mp4
+      - uses: actions/upload-artifact@v7
+        with:
+          name: chanjosure-demo
+          path: web/chanjosure-demo.mp4
+      - name: Publish it with the repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view demo-video >/dev/null 2>&1 || gh release create demo-video --title "Demo video" \
+            --notes "Recorded automatically by the film workflow on the live site (Stellar testnet, test money)."
+          gh release upload demo-video web/chanjosure-demo.mp4 --clobber
