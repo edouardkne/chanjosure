@@ -18,7 +18,8 @@ const context = await browser.newContext({
   locale: 'en-US',
   viewport: { width: 390, height: 844 },
   deviceScaleFactor: 2,
-  recordVideo: { dir: out, size: { width: 780, height: 1688 } },
+  // The recording keeps the screen's own size; a larger one only adds a grey margin.
+  recordVideo: { dir: out, size: { width: 390, height: 844 } },
 })
 // A finger mark where the screen is touched, since a recording shows no pointer.
 await context.addInitScript(() => {
