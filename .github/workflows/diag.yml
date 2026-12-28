@@ -16,7 +16,7 @@ jobs:
         working-directory: web
         env:
           VITE_CONTRACT_ID: CD6IOPNJWRPS2LYBJ3JKBF522W6QS2IUAFMBCKHG76FG4NI7LSX4RYDI
-        run: npm run smoke 2>&1 | tail -60
+        run: npx tsx scripts/diag.ts 2>&1 | tail -60
       - name: Ledger and TTL facts
         run: |
           curl -s -X POST https://soroban-testnet.stellar.org -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"getLatestLedger"}'; echo

@@ -1,0 +1,22 @@
+const store = new Map<string, string>()
+;(globalThis as any).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) }
+const { createFunded } = await import('../src/lib/accounts')
+const { trip, getProgram } = await import('../src/lib/trip')
+const { createTrial } = await import('../src/lib/trial')
+const show = (e: any) => console.log('ERROR', e?.message, JSON.stringify(e, Object.getOwnPropertyNames(e ?? {})).slice(0, 2000))
+const key = await createFunded().catch((e) => { show(e); process.exit(1) })
+console.log('donor funded')
+const donor = await trip(key)
+const { value: program } = await donor.createProgram('Diag', 1, 20, 'Individual', '')
+console.log('program', program)
+await donor.fund(program, 5).catch(show)
+const step = <T>(name: string, p: Promise<T>) => p.then((v) => (console.log('ok', name), v), (e) => { console.log('FAILED', name); show(e); throw e })
+try {
+  const keys = await step('friendbot x3', Promise.all([createFunded(), createFunded(), createFunded()]))
+  const [manager, clerk, agent] = await Promise.all(keys.map(trip))
+  const { value: center } = await step('registerCenter', manager.registerCenter(program, 'Diag clinic', 'Diag town'))
+  await step('approve + agent', Promise.all([donor.setCenter(program, center, true), agent.registerAgent(program, 'Diag agent')]))
+  console.log((await getProgram(program)).centers.length, 'centers')
+} catch {}
+console.log('--- createTrial itself ---')
+await createTrial(donor, program, { clinic: 'Trial health centre', town: 'Trial', agent: 'Trial service point' }).then(() => console.log('createTrial ok'), show)
