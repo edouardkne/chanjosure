@@ -133,8 +133,11 @@ await scene('At the clinic, BCG turns out to be missing. The clerk settles the s
 })
 
 await scene('Her phone shows it at once: she can collect her transport money within 7 days.', family, async () => {
-  await family.getByText(t.parent.refund).waitFor()
-  await pause(family, 1500)
+  const refund = family.getByText(t.parent.refund)
+  await refund.waitFor()
+  // The refund notice sits under the slip: bring it into view.
+  await refund.evaluate((el) => el.closest('section, article, div')?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
+  await pause(family, 2500)
 })
 
 const agent = await newTab(donor, t.funder.trialOpen(t.roles.Agent.name))
