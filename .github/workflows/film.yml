@@ -22,8 +22,8 @@ jobs:
           python-version: '3.12'
       - name: Install the voice (Kokoro, an open text-to-speech model)
         run: |
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install kokoro soundfile pillow
+          pip install "torch==2.6.0" --index-url https://download.pytorch.org/whl/cpu
+          pip install "kokoro==0.9.4" soundfile pillow
       - run: npm ci
         working-directory: web
       - run: npx playwright install --with-deps chromium
