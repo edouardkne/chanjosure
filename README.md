@@ -6,7 +6,7 @@
 
 - **Live app:** https://edouardkne.github.io/chanjosure/ (French and English)
 - **Contract (testnet):** [`CD6IOPNJWRPS2LYBJ3JKBF522W6QS2IUAFMBCKHG76FG4NI7LSX4RYDI`](https://stellar.expert/explorer/testnet/contract/CD6IOPNJWRPS2LYBJ3JKBF522W6QS2IUAFMBCKHG76FG4NI7LSX4RYDI), deployed on 26 December 2026 by the [deploy workflow](https://github.com/edouardkne/chanjosure/actions/runs/51856047043), which shows the commit and the wasm hash.
-- **Demo video (2 min):** [chanjosure-demo.mp4](https://github.com/edouardkne/chanjosure/releases/download/demo-video/chanjosure-demo.mp4), recorded on the live site by the [film workflow](.github/workflows/film.yml): every screen is the real app on testnet.
+- **Demo video (2 min):** [on YouTube](https://youtu.be/ntGqu7sM3uM), also as [chanjosure-demo.mp4](https://github.com/edouardkne/chanjosure/releases/download/demo-video/chanjosure-demo.mp4), recorded on the live site by the [film workflow](.github/workflows/film.yml): every screen is the real app on testnet.
 - **Status:** working prototype on testnet. Everything below that is fictional or not built yet is listed in [What is real, what is not](#what-is-real-what-is-not).
 
 ## The problem
